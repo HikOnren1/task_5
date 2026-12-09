@@ -104,12 +104,8 @@ jobs:
               apt-get update -y
               apt-get install -y --no-install-recommends ca-certificates curl apt-transport-https
               
-              # Создаем файл с учетными данными для apt
-              echo "machine ${NEXUS_HOST} login ${NEXUS_USER} password ${NEXUS_PASSWORD}" > /etc/apt/auth.conf
-              chmod 600 /etc/apt/auth.conf
-              
-              # Подключаем репозиторий
-              echo "deb [trusted=yes] http://${NEXUS_HOST}:8081/repository/syspulse/ ${APT_DIST} ${APT_COMPONENT}" \
+              # Вставляем логин и пароль прямо в URL репозитория
+              echo "deb [trusted=yes] http://${NEXUS_USER}:${NEXUS_PASSWORD}@${NEXUS_HOST}:8081/repository/syspulse/ ${APT_DIST} ${APT_COMPONENT}" \
                 > /etc/apt/sources.list.d/syspulse.list
                 
               apt-get update -y
