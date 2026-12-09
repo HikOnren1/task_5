@@ -13,13 +13,13 @@ env:
 
 jobs:
   build-publish-verify:
-    runs-on: self-hosted          # self-hosted раннер из Практики №3
+    runs-on: self-hosted
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # ---------- 1. Сборка статического бинарника ----------
+      # ---------- 1. Установка Go и сборка бинарника ----------
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
@@ -67,7 +67,7 @@ jobs:
           echo "deb_path=dist/${PKG}_${VER}_amd64.deb" >> "$GITHUB_OUTPUT"
           dpkg-deb -I "dist/${PKG}_${VER}_amd64.deb"
 
-      # ---------- 3. Публикация в Nexus (REST deploy) ----------
+      # ---------- 3. Публикация в Nexus ----------
       - name: Upload .deb to Nexus (APT REST deploy)
         run: |
           set -euo pipefail
