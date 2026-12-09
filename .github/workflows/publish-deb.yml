@@ -67,26 +67,25 @@ jobs:
           echo "deb_path=dist/${PKG}_${VER}_amd64.deb" >> "$GITHUB_OUTPUT"
           dpkg-deb -I "dist/${PKG}_${VER}_amd64.deb"
 
-      # ---------- 3. Публикация в Nexus ----------
-      # ---------- 3. Публикация в Nexus (прямой PUT по пути APT) ----------
-      - name: Upload .deb to Nexus (APT direct PUT)
+      # ---------- 3. Публикация в Nexus (REST API) ----------
+      - name: Upload .deb to Nexus (REST API v1)
         run: |
           set -euo pipefail
           DEB_PATH="${{ steps.pack.outputs.deb_path }}"
           DEB=$(basename "$DEB_PATH")
+          URL="http://${{ secrets.NEXUS_HOST }}:8081/service/rest/v1/components?repository=${NEXUS_REPO}"
           
-          # Формируем URL по стандарту Debian
-          URL="http://${{ secrets.NEXUS_HOST }}:8081/repository/${NEXUS_REPO}/deb/binary/${APT_DIST}/${APT_COMPONENT}/syspulse/binary/amd64/${DEB}"
-          
-          echo "Uploading to: ${URL}"
+          echo "Uploading via REST API to: ${URL}"
           
           curl --fail --silent --show-error \
             --user "${{ secrets.NEXUS_USER }}:${{ secrets.NEXUS_PASSWORD }}" \
-            -H "Content-Type: application/vnd.debian.binary-package" \
-            --upload-file "$DEB_PATH" \
+            -X POST \
+            -F "apt.asset=@${DEB_PATH};type=application/vnd.debian.binary-package" \
+            -F "apt.distribution=${APT_DIST}" \
+            -F "apt.component=${APT_COMPONENT}" \
             "${URL}"
             
-          echo "✓ ${DEB} deployed to Nexus repository '${NEXUS_REPO}'"
+          echo "✓ ${DEB} deployed successfully to Nexus."
 
       # ---------- 4. Верификация apt в чистом контейнере ----------
       - name: Verify install via apt in clean Ubuntu
