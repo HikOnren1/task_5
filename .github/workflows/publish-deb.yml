@@ -89,7 +89,6 @@ jobs:
           echo "✓ ${DEB} deployed successfully."
 
       # ---------- 4. Верификация apt в чистом контейнере ----------
-      # ---------- 4. Верификация apt в чистом контейнере ----------
       - name: Verify install via apt in clean Ubuntu
         run: |
           set -euo pipefail
@@ -104,7 +103,6 @@ jobs:
               apt-get update -y
               apt-get install -y --no-install-recommends ca-certificates curl apt-transport-https
               
-              # Вставляем логин и пароль прямо в URL репозитория
               echo "deb [trusted=yes] http://${NEXUS_USER}:${NEXUS_PASSWORD}@${NEXUS_HOST}:8081/repository/syspulse/ ${APT_DIST} ${APT_COMPONENT}" \
                 > /etc/apt/sources.list.d/syspulse.list
                 
@@ -113,9 +111,10 @@ jobs:
               
               echo "---- package info ----"
               dpkg -s syspulse | grep -E "^(Package|Version|Architecture)"
+              
               echo "---- run app ----"
               syspulse --version
-              syspulse | head -n 6
+              syspulse
             '
           echo "✓ Verification passed: syspulse installed from Nexus and runs correctly."
 
