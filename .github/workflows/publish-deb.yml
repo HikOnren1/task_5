@@ -68,24 +68,25 @@ jobs:
           dpkg-deb -I "dist/${PKG}_${VER}_amd64.deb"
 
       # ---------- 3. Публикация в Nexus (REST API) ----------
-      - name: Upload .deb to Nexus (REST API v1)
+      # ---------- 3. Публикация в Nexus (прямой POST на URL репозитория) ----------
+      - name: Upload .deb to Nexus (Direct POST)
         run: |
           set -euo pipefail
           DEB_PATH="${{ steps.pack.outputs.deb_path }}"
           DEB=$(basename "$DEB_PATH")
-          URL="http://${{ secrets.NEXUS_HOST }}:8081/service/rest/v1/components?repository=${NEXUS_REPO}"
           
-          echo "Uploading via REST API to: ${URL}"
+          # Используем прямой URL репозитория
+          URL="http://${{ secrets.NEXUS_HOST }}:8081/repository/${NEXUS_REPO}/"
+          
+          echo "Uploading to: ${URL}"
           
           curl --fail --silent --show-error \
             --user "${{ secrets.NEXUS_USER }}:${{ secrets.NEXUS_PASSWORD }}" \
-            -X POST \
-            -F "apt.asset=@${DEB_PATH};type=application/vnd.debian.binary-package" \
-            -F "apt.distribution=${APT_DIST}" \
-            -F "apt.component=${APT_COMPONENT}" \
+            -H "Content-Type: multipart/form-data" \
+            --data-binary "@${DEB_PATH}" \
             "${URL}"
             
-          echo "✓ ${DEB} deployed successfully to Nexus."
+          echo "✓ ${DEB} deployed successfully."
 
       # ---------- 4. Верификация apt в чистом контейнере ----------
       - name: Verify install via apt in clean Ubuntu
